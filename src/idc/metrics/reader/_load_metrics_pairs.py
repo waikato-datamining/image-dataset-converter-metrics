@@ -14,25 +14,25 @@ from seppl.io import BatchFilter, MultiFilter, Filter
 
 class LoadMetricsPairsReader(Reader):
 
-    def __init__(self, annotations_subflow: str = None, annotations_flow_format: str = None,
-                 predictions_subflow: str = None, predictions_flow_format: str = None,
+    def __init__(self, annotations_flow: str = None, annotations_flow_format: str = None,
+                 predictions_flow: str = None, predictions_flow_format: str = None,
                  logger_name: str = None, logging_level: str = LOGGING_WARNING):
         """
         Initializes the reader.
 
-        :param annotations_subflow: the sub-flow for reading the annotations
-        :type annotations_subflow: str
-        :param predictions_subflow: the sub-flow for reading the predictions
-        :type predictions_subflow: str
+        :param annotations_flow: the sub-flow for reading the annotations
+        :type annotations_flow: str
+        :param predictions_flow: the sub-flow for reading the predictions
+        :type predictions_flow: str
         :param logger_name: the name to use for the logger
         :type logger_name: str
         :param logging_level: the logging level to use
         :type logging_level: str
         """
         super().__init__(logger_name=logger_name, logging_level=logging_level)
-        self.annotations_subflow = annotations_subflow
+        self.annotations_flow = annotations_flow
         self.annotations_flow_format = annotations_flow_format
-        self.predictions_subflow = predictions_subflow
+        self.predictions_flow = predictions_flow
         self.predictions_flow_format = predictions_flow_format
         self._annotations_subflow = None
         self._annotations_reader = None
