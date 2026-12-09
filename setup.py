@@ -31,7 +31,6 @@ setup(
     packages=find_namespace_packages(where='src'),
     install_requires=[
         "image_dataset_converter",
-        "torchmetrics[image,visual]",
         "scikit-learn",
     ],
     version="0.0.1",
