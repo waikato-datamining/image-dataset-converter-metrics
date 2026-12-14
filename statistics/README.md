@@ -7,6 +7,7 @@
 
 ## Image segmentation
 * [average-precision-is](average-precision-is.md)
+* [mean-stats-is](mean-stats-is.md)
 
 ## Object detection
 * [average-precision-od](average-precision-od.md)

@@ -1,11 +1,14 @@
 import abc
 import logging
-from typing import Dict, Optional, Union, Tuple, Any
+import numpy as np
+from typing import Dict, Optional, Union, Tuple, Any, List
 
 from idc.api import COCOAnnotations
 from idc.metrics.api import ImagePairList
 from idc.metrics.statistic import DatasetStatisticFilter, DatasetStatistic, DatasetStatisticList
+from idc.metrics.statistic import ImageStatisticFilter, ImageStatistic, ImageStatisticList
 from kasperl.api import make_list
+from seppl import Plugin
 
 
 def prepare_mscoco_data(data: ImagePairList, logger: logging.Logger = None) -> Tuple[Optional[COCOAnnotations], Optional[COCOAnnotations], Optional[Dict[str, Any]]]:
@@ -51,9 +54,61 @@ def prepare_mscoco_data(data: ImagePairList, logger: logging.Logger = None) -> T
     return None, None, None
 
 
-class ImageSegmentationStatistic(DatasetStatisticFilter, abc.ABC):
+def prepare_tensor_data(data: ImagePairList, logger: logging.Logger = None) -> Tuple[Optional[np.ndarray], Optional[np.ndarray], Optional[Dict[str, Any]]]:
     """
-    Ancestor for image segmentation statistics.
+    Generates a 4D tensors from each image segmentation pair, one for the annotation and one for the prediction
+    (B*W*H*N: BATCH=1, WIDTH, HEIGHT, CLASSES).
+
+    :param data: the image pairs to use
+    :type data: ImagePairList
+    :param logger: optional logger instance to use
+    :type logger: logging.Logger
+    :return: the tuple of annotations, predictions, class lookup
+    :rtype: tuple
+    """
+    classes = dict()
+    for pair in make_list(data):
+        if pair.annotation.has_annotation() and pair.prediction.has_annotation():
+            for i, label in enumerate(pair.annotation.annotation.labels):
+                classes[i] = label
+            break
+    if logger is not None:
+        logger.info("%d classes: %s" % (len(classes), str(classes)))
+
+    anns = []
+    preds = []
+    for pair in make_list(data):
+        if pair.annotation.has_annotation() and pair.prediction.has_annotation():
+            ann = []
+            pred = []
+            for label in pair.annotation.annotation.labels:
+                if label in pair.annotation.annotation.layers:
+                    ann.append(pair.annotation.annotation.layers[label])
+                else:
+                    ann.append(np.zeros(pair.annotation.image_size, np.uint8))
+                if label in pair.prediction.annotation.layers:
+                    pred.append(pair.prediction.annotation.layers[label])
+                else:
+                    pred.append(np.zeros(pair.prediction.image_size, np.uint8))
+            anns.append(np.stack(ann, axis=-1))
+            preds.append(np.stack(pred, axis=-1))
+
+    anns = np.stack(anns, axis=0)
+    preds = np.stack(preds, axis=0)
+
+    return anns, preds, {"categories": classes}
+
+
+class ImageSegmentationStatistic(Plugin, abc.ABC):
+    """
+    Mixin for image segmentation statistics.
+    """
+    pass
+
+
+class ImageSegmentationDatasetStatistic(DatasetStatisticFilter, ImageSegmentationStatistic, abc.ABC):
+    """
+    Ancestor for image segmentation statistics (per dataset).
     """
 
     def _statistic_name(self):
@@ -78,7 +133,34 @@ class ImageSegmentationStatistic(DatasetStatisticFilter, abc.ABC):
         raise NotImplementedError()
 
 
-class MSCOCOImageSegmentationStatistic(ImageSegmentationStatistic, abc.ABC):
+class ImageSegmentationImageStatistic(ImageStatisticFilter, ImageSegmentationStatistic, abc.ABC):
+    """
+    Ancestor for image segmentation statistics (per image).
+    """
+
+    def _statistic_name(self):
+        """
+        Returns the name for the statistic in the output.
+
+        :return: the name
+        :rtype: str
+        """
+        raise NotImplementedError()
+
+    def calculate(self, anns, preds, meta=None) -> Union[ImageStatistic, ImageStatisticList]:
+        """
+        Calculates the statistic from the tensors with annotations and predictions.
+
+        :param anns: the list of annotations
+        :param preds: the list of predictions
+        :param meta: optional meta-data that is required for the calculation (domain-specific)
+        :return: the generated statistic(s)
+        :rtype: ImageStatistic
+        """
+        raise NotImplementedError()
+
+
+class MSCOCOImageSegmentationDatasetStatistic(ImageSegmentationDatasetStatistic, abc.ABC):
     """
     Ancestor for image segmentation statistics using MSCOCO.
     """
@@ -93,6 +175,37 @@ class MSCOCOImageSegmentationStatistic(ImageSegmentationStatistic, abc.ABC):
         :rtype: tuple
         """
         return prepare_mscoco_data(data, logger=self.logger())
+
+    def _do_process(self, data):
+        """
+        Processes the data record(s).
+
+        :param data: the record(s) to process
+        :return: the statistic
+        """
+        result = None
+        anns, preds, meta = self._prepare_data(data)
+        if (anns is not None) and (preds is not None):
+            result = self.calculate(preds, anns, meta=meta)
+
+        return result
+
+
+class TensorImageSegmentationImageStatistic(ImageSegmentationImageStatistic, abc.ABC):
+    """
+    Ancestor for image segmentation statistics using 4D tensors.
+    """
+
+    def _prepare_data(self, data) -> Tuple[Optional[np.ndarray], Optional[np.ndarray], Optional[Dict[str, Any]]]:
+        """
+        Processes the image pairs and returns the tuple of 4D tensor annotations, 4D tensor predictions, class lookup and image lookup.
+
+        :param data: the image pairs to use
+        :type data: ImagePairList
+        :return: the tuple of annotations, predictions, class lookup, image lookup
+        :rtype: tuple
+        """
+        return prepare_tensor_data(data, logger=self.logger())
 
     def _do_process(self, data):
         """

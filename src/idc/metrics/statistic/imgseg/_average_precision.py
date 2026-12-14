@@ -7,7 +7,7 @@ from wai.logging import LOGGING_WARNING
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 
-from ._image_segmentation_statistic import MSCOCOImageSegmentationStatistic
+from ._image_segmentation_statistic import MSCOCOImageSegmentationDatasetStatistic
 from idc.metrics.statistic import DatasetStatistic, DatasetStatisticList
 
 STATISTIC_AP = "AP"
@@ -45,7 +45,7 @@ IOU_TYPES = [
 ]
 
 
-class AveragePrecision(MSCOCOImageSegmentationStatistic):
+class AveragePrecision(MSCOCOImageSegmentationDatasetStatistic):
     """
     Calculates the average precision (AP) for image segmentation data.
     """

@@ -140,16 +140,16 @@ class ImageStatisticFilter(BatchFilter, abc.ABC):
         :return: the list of classes
         :rtype: list
         """
-        return [ImageStatistic]
+        return [ImageStatistic, ImageStatisticList]
 
-    def calculate(self, anns, preds) -> ImageStatistic:
+    def calculate(self, anns, preds) -> Union[ImageStatistic, ImageStatisticList]:
         """
         Calculates the statistic from the tensors with annotations and predictions.
 
         :param anns: the tensor with the class label indices of the annotations
         :param preds: the tensor with the class label indices of the predictions
         :return: the generated statistic
-        :rtype: ImageStatistic
+        :rtype: ImageStatistic or ImageStatisticList
         """
         raise NotImplementedError()
 
