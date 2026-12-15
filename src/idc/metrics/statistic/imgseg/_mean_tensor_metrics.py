@@ -49,7 +49,7 @@ class BaseMeanStatistic(TensorImageSegmentationDatasetStatistic, abc.ABC):
         :return: the description
         :rtype: str
         """
-        return "Calculates " + self._statistic_name() + " for image segmentation datasets. Uses 1.0 for the score. All images must have the same dimensions. Based on: https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a"
+        return "Calculates " + self._statistic_name() + " for image segmentation datasets. Uses 1.0 for the score. All images must have the same dimensions (e.g., using the 'pad' filter). Based on: https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a"
 
     def _create_argparser(self) -> argparse.ArgumentParser:
         """
