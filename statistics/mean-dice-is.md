@@ -3,15 +3,15 @@
 * accepts: idc.metrics.api.ImagePairList
 * generates: idc.metrics.statistic.DatasetStatistic, idc.metrics.statistic.DatasetStatisticList
 
-Calculates mean Dice for image segmentation datasets. Uses 1.0 for the score. All images must have the same dimensions. Based on: https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a
+Calculates mean Dice for image segmentation datasets. Uses 1.0 for the score. All images must have the same dimensions (e.g., using the 'pad' filter). Based on: https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a
 
 ```
 usage: mean-dice-is [-h] [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}]
                     [-N LOGGER_NAME] [--skip] [-t {standard,soft,naive}] [-c]
 
 Calculates mean Dice for image segmentation datasets. Uses 1.0 for the score.
-All images must have the same dimensions. Based on:
-https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a
+All images must have the same dimensions (e.g., using the 'pad' filter). Based
+on: https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a
 
 options:
   -h, --help            show this help message and exit
