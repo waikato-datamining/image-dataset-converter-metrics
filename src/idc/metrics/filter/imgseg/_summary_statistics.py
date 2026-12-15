@@ -8,6 +8,7 @@ from idc.metrics.registry import available_imgseg_statistics
 from idc.metrics.statistic import DatasetStatisticList
 from idc.metrics.statistic.imgseg import ImageSegmentationStatistic
 from idc.metrics.statistic.imgseg import MSCOCOImageSegmentationDatasetStatistic, prepare_mscoco_data
+from idc.metrics.statistic.imgseg import TensorImageSegmentationDatasetStatistic, prepare_tensor_data
 from seppl import SessionHandler, split_args, Plugin, Initializable, init_initializable, split_cmdline
 from seppl.io import BatchFilter
 
@@ -144,6 +145,17 @@ class SummaryStatistics(BatchFilter):
                     prepared["mscoco"] = prepare_mscoco_data(data, logger=self.logger())
                 try:
                     stat = statistic.calculate(*prepared["mscoco"])
+                    if isinstance(stat, DatasetStatisticList):
+                        result.extend(stat)
+                    else:
+                        result.append(stat)
+                except:
+                    self.logger().exception("Failed to obtain statistic: %s" % str(type(statistic)))
+            elif isinstance(statistic, TensorImageSegmentationDatasetStatistic):
+                if "tensor" not in prepared:
+                    prepared["tensor"] = prepare_tensor_data(data, logger=self.logger())
+                try:
+                    stat = statistic.calculate(*prepared["tensor"])
                     if isinstance(stat, DatasetStatisticList):
                         result.extend(stat)
                     else:

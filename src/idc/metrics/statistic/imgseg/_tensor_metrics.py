@@ -12,7 +12,7 @@ from ._tensor_metrics_utils import mean_dice_np, mean_iou_np, TYPES, TYPE_STANDA
 
 class BaseStatistic(TensorImageSegmentationImageStatistic, abc.ABC):
     """
-    Calculates the specified mean statistics for image segmentation data.
+    Ancestor for image-level statistics.
     """
 
     def __init__(self, metric_type: str = None, mean_per_class: bool = None,
@@ -33,15 +33,6 @@ class BaseStatistic(TensorImageSegmentationImageStatistic, abc.ABC):
         self.metric_type = metric_type
         self.mean_per_class = mean_per_class
 
-    def name(self) -> str:
-        """
-        Returns the name of the handler, used as sub-command.
-
-        :return: the name
-        :rtype: str
-        """
-        return self._statistic_name().lower() + "-is"
-
     def description(self) -> str:
         """
         Returns a description of the handler.
@@ -49,7 +40,7 @@ class BaseStatistic(TensorImageSegmentationImageStatistic, abc.ABC):
         :return: the description
         :rtype: str
         """
-        return "Calculates " + self._statistic_name() + " for image segmentation data. Uses 1.0 for the score. Based on: https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a"
+        return "Calculates " + self._statistic_name() + " for image segmentation data (per image). Uses 1.0 for the score. Based on: https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a"
 
     def _create_argparser(self) -> argparse.ArgumentParser:
         """
@@ -102,7 +93,7 @@ class BaseStatistic(TensorImageSegmentationImageStatistic, abc.ABC):
         :param anns: the list of annotations (list of tensors)
         :param preds: the list of predictions (list of tensors)
         :return: the generated statistic(s)
-        :rtype: DatasetStatistic or DatasetStatisticList
+        :rtype: ImageStatistic or ImageStatisticList
         """
         # calculate
         mean = self.calculate_stat(anns, preds)
@@ -128,6 +119,15 @@ class BaseStatistic(TensorImageSegmentationImageStatistic, abc.ABC):
 
 class IoU(BaseStatistic):
 
+    def name(self) -> str:
+        """
+        Returns the name of the handler, used as sub-command.
+
+        :return: the name
+        :rtype: str
+        """
+        return "iou-is"
+
     def _statistic_name(self):
         """
         Returns the name for the statistic in the output.
@@ -149,6 +149,15 @@ class IoU(BaseStatistic):
 
 
 class Dice(BaseStatistic):
+
+    def name(self) -> str:
+        """
+        Returns the name of the handler, used as sub-command.
+
+        :return: the name
+        :rtype: str
+        """
+        return "dice-is"
 
     def _statistic_name(self):
         """

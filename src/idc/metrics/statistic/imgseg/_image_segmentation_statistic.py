@@ -57,7 +57,7 @@ def prepare_mscoco_data(data: ImagePairList, logger: logging.Logger = None) -> T
 def prepare_tensor_data(data: ImagePairList, logger: logging.Logger = None) -> Tuple[Optional[np.ndarray], Optional[np.ndarray], Optional[Dict[str, Any]]]:
     """
     Generates a 4D tensors from each image segmentation pair, one for the annotation and one for the prediction
-    (B*W*H*N: BATCH=1, WIDTH, HEIGHT, CLASSES).
+    (B*W*H*N: BATCH=#images, WIDTH, HEIGHT, CLASSES).
 
     :param data: the image pairs to use
     :type data: ImagePairList
@@ -194,6 +194,37 @@ class MSCOCOImageSegmentationDatasetStatistic(ImageSegmentationDatasetStatistic,
 class TensorImageSegmentationImageStatistic(ImageSegmentationImageStatistic, abc.ABC):
     """
     Ancestor for image segmentation statistics using 4D tensors.
+    """
+
+    def _prepare_data(self, data) -> Tuple[Optional[np.ndarray], Optional[np.ndarray], Optional[Dict[str, Any]]]:
+        """
+        Processes the image pairs and returns the tuple of 4D tensor annotations, 4D tensor predictions, class lookup and image lookup.
+
+        :param data: the image pairs to use
+        :type data: ImagePairList
+        :return: the tuple of annotations, predictions, class lookup, image lookup
+        :rtype: tuple
+        """
+        return prepare_tensor_data(data, logger=self.logger())
+
+    def _do_process(self, data):
+        """
+        Processes the data record(s).
+
+        :param data: the record(s) to process
+        :return: the statistic
+        """
+        result = None
+        anns, preds, meta = self._prepare_data(data)
+        if (anns is not None) and (preds is not None):
+            result = self.calculate(preds, anns, meta=meta)
+
+        return result
+
+
+class TensorImageSegmentationDatasetStatistic(ImageSegmentationDatasetStatistic, abc.ABC):
+    """
+    Ancestor for image segmentation dataset statistics using 4D tensors.
     """
 
     def _prepare_data(self, data) -> Tuple[Optional[np.ndarray], Optional[np.ndarray], Optional[Dict[str, Any]]]:

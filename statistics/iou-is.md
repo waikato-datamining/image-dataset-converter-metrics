@@ -3,13 +3,14 @@
 * accepts: idc.metrics.api.ImagePair
 * generates: idc.metrics.statistic.ImageStatistic, idc.metrics.statistic.ImageStatisticList
 
-Calculates IoU for image segmentation data. Uses 1.0 for the score. Based on: https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a
+Calculates IoU for image segmentation data (per image). Uses 1.0 for the score. Based on: https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a
 
 ```
 usage: iou-is [-h] [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}] [-N LOGGER_NAME]
               [--skip] [-t {standard,soft,naive}] [-c]
 
-Calculates IoU for image segmentation data. Uses 1.0 for the score. Based on:
+Calculates IoU for image segmentation data (per image). Uses 1.0 for the
+score. Based on:
 https://gist.github.com/ilmonteux/8340df952722f3a1030a7d937e701b5a
 
 options:

@@ -9,6 +9,8 @@
 * [average-precision-is](average-precision-is.md)
 * [dice-is](dice-is.md)
 * [iou-is](iou-is.md)
+* [mean-dice-is](mean-dice-is.md)
+* [mean-iou-is](mean-iou-is.md)
 
 ## Object detection
 * [average-precision-od](average-precision-od.md)
