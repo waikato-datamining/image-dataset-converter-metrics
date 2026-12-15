@@ -2,4 +2,4 @@ from ._image_segmentation_statistic import ImageSegmentationStatistic, ImageSegm
 from ._image_segmentation_statistic import prepare_mscoco_data, MSCOCOImageSegmentationDatasetStatistic
 from ._image_segmentation_statistic import prepare_tensor_data, TensorImageSegmentationImageStatistic
 from ._average_precision import AveragePrecision
-from ._tensor_metrics import MeanStatistics
+from ._tensor_metrics import IoU, Dice

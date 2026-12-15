@@ -146,7 +146,7 @@ class ImageStatistics(BatchFilter):
                             s.image_name = data.image_name
                         result.extend(stat)
                     else:
-                        stat.image_name = data[0].image_name
+                        stat.image_name = data.image_name
                         result.append(stat)
                 except:
                     self.logger().exception("Failed to obtain statistic: %s" % str(type(statistic)))
